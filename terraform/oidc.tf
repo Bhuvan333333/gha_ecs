@@ -7,7 +7,7 @@ resource "aws_iam_openid_connect_provider" "github" {
   ]
 
   thumbprint_list = [
-    "ffffffffffffffffffffffffffffffffffffffff"
+    "6938fd4d98bab03faadb97b34396831e3780aea1"
   ]
 }
 
@@ -37,7 +37,7 @@ resource "aws_iam_role" "github_actions" {
           }
 
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:Bhuvan333333/gha_ecs:*"
+            "token.actions.githubusercontent.com:sub" = "repo:Bhuvan333333/gha_ecs:ref:refs/heads/main"
           }
         }
       }
