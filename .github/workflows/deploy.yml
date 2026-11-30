@@ -1,0 +1,71 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  deploy:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::948588893515:role/github-actions-role
+          aws-region: ap-southeast-2
+
+      - name: Login ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker Image
+        run: |
+          docker build \
+          -t calculator-app:${{ github.sha }} .
+
+      - name: Tag Image
+        run: |
+          docker tag \
+           calculator-app:${{ github.sha }} \
+           ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
+
+      - name: Push Image
+        run: |
+          docker push \
+          ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
+
+            - name: Render Task Definition
+
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: calculator
+          image: ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
+
+
+      - name: Deploy ECS
+
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+
+        with:
+
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+
+          service: calculator-service
+
+          cluster: calculator-app-cluster
+
+          wait-for-service-stability: true

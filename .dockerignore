@@ -1,0 +1,34 @@
+# Git
+.git
+.gitignore
+
+# GitHub Actions
+.github
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+.env
+
+# Tests
+tests/
+
+# Terraform
+terraform/
+
+# Pytest Cache
+.pytest_cache/
+
+# VS Code
+.vscode/
+
+# Documentation
+README.md
+
+# Logs
+*.log
