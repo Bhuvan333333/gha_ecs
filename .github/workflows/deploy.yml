@@ -6,7 +6,6 @@ on:
       - main
 
 jobs:
-
   deploy:
 
     runs-on: ubuntu-latest
@@ -32,22 +31,19 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          docker build \
-          -t calculator-app:${{ github.sha }} .
+          docker build -t calculator-app:${{ github.sha }} .
 
       - name: Tag Image
         run: |
-          docker tag \
-           calculator-app:${{ github.sha }} \
-           ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
+          docker tag calculator-app:${{ github.sha }} \
+          ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
 
       - name: Push Image
         run: |
           docker push \
           ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
 
-            - name: Render Task Definition
-
+      - name: Render Task Definition
         id: task-def
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
@@ -55,17 +51,10 @@ jobs:
           container-name: calculator
           image: ${{ steps.login-ecr.outputs.registry }}/calculator-app:${{ github.sha }}
 
-
       - name: Deploy ECS
-
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
-
         with:
-
           task-definition: ${{ steps.task-def.outputs.task-definition }}
-
           service: calculator-service
-
           cluster: calculator-app-cluster
-
           wait-for-service-stability: true
