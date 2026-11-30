@@ -37,7 +37,7 @@ resource "aws_iam_role" "github_actions" {
           }
 
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:Bhuvan333333/gha_ecs:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:Bhuvan333333/gha_ecs:*"
           }
         }
       }
